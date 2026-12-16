@@ -29,7 +29,7 @@ import controllo
 from controllo import fotogramma_bianco, bianchi_finali
 
 APP_NAME = "Super8Scan"
-VERSION = "1.1.3"
+VERSION = "1.2.0"
 CREATE_NO_WINDOW = 0x08000000
 
 
@@ -443,6 +443,7 @@ class App:
         self.last_click_t = 0.0
         self.last_seq = 0
         self.last_thumb = b""
+        self.last_idx = 0             # numero dell'ultimo fotogramma salvato in questa scansione
         self.last_lag_ms = 0
         self.jobs = queue.Queue()
         self.writers = ThreadPoolExecutor(max_workers=3)
@@ -525,6 +526,10 @@ class App:
         self.session_start = 0.0
         self.last_seq = self.grab.seq
         self.last_click_t = 0.0
+        self.last_thumb = b""
+        self.last_idx = 0
+        self.last_lag_ms = 0
+        self.ignore_zone = False
         self.jobs = queue.Queue()
         self.sessione_inizio = datetime.datetime.now()
         self.sessione_t0 = time.monotonic()
@@ -651,10 +656,12 @@ class App:
             os.replace(tmp, os.path.join(self.out_dir, name))
             self.saved += 1
             h, w = frame.shape[:2]
-            small = cv2.resize(frame, (320, max(1, h * 320 // w)), interpolation=cv2.INTER_AREA)
-            ok2, b2 = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 70])
+            small = cv2.resize(frame, (960, max(1, h * 960 // w)), interpolation=cv2.INTER_AREA)
+            ok2, b2 = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 72])
             if ok2:
-                self.last_thumb = b2.tobytes()
+                with self.lock:          # le scritture sono parallele: non tornare a un fotogramma precedente
+                    if idx > self.last_idx:
+                        self.last_thumb, self.last_idx = b2.tobytes(), idx
         except Exception:
             self.failed += 1
         finally:
@@ -680,7 +687,7 @@ class App:
             "next_index": self.next_index,
             "out_dir": self.out_dir,
             "last_log": os.path.basename(self.last_log),
-            "thumb_seq": self.saved,
+            "last_idx": self.last_idx,
             "video": self.video,
             "controllo": {"running": self.controllo["running"], "progress": self.controllo["progress"], "error": self.controllo["error"]},
             "giuntura": self._giuntura(),

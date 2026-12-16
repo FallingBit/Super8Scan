@@ -3,6 +3,30 @@
 Questa è la cronologia del **software per PC** (cartella `software/`). Il firmware dell'ESP32 ha una sua numerazione
 (attualmente 2.27) con il changelog in testa a `firmware/Super8FilmScanner/Super8FilmScanner.ino`.
 
+## 1.2.0 (16/12/2026)
+
+### Novità
+- **Schermata di scansione**: durante l'acquisizione la barra laterale sparisce; restano l'anteprima dal vivo, accanto
+  l'ultimo fotogramma salvato in grande, i contatori e il solo pulsante *Ferma*, in basso a sinistra. Lo scatto manuale
+  si fa con la barra spaziatrice (tolto il pulsante, perché ogni click salva già un fotogramma).
+- **Ribaltamento anche a video**: la casella *Ribalta l'immagine in verticale* vale ora anche per anteprima, ultimo
+  fotogramma e miniature del controllo. I file salvati non cambiano.
+- **Barra laterale a sezioni richiudibili**; le opzioni tecniche della telecamera sono sotto *Avanzate*, quelle della
+  giuntura sotto *Avviso di giuntura*.
+- Prima di rianalizzare i fotogrammi viene chiesta conferma se avevi scelto di tenere qualche sospetto.
+
+### Correzioni
+- *Ferma* compariva nel punto del pulsante *Avvia*, sotto il puntatore: il primo click dello scanner non veniva
+  salvato e fermava l'acquisizione.
+- Durante la scansione restavano cliccabili comandi che potevano salvare un fotogramma doppio o aprire finestre.
+- *Ultimo salvato* non mostra più un'immagine rotta o dati di una scansione precedente.
+
+### Leggibilità e tastiera
+- Contrasto di *Ferma* e bordi dei campi più alti, etichette collegate ai campi, messaggi annunciati dall'assistente
+  vocale, Esc chiude la finestra dei sospetti.
+- Spiegato perché *Avvia* è spento; nome del codec e percorsi delle cartelle non più tagliati; barre di avanzamento
+  visibili solo durante il lavoro.
+
 ## 1.1.3 (19/11/2026)
 
 ### Correzioni

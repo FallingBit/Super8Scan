@@ -7,18 +7,19 @@
 <style>
 :root{
   --bg:#15171b; --panel:#1e2127; --panel2:#262a32; --line:#343945; --txt:#e7e9ee; --mut:#9aa1af;
-  --acc:#e8a33d; --acc2:#f3bd69; --ok:#4cc38a; --bad:#ef5b5b; --warn:#e8a33d;
+  --acc:#e8a33d; --acc2:#f3bd69; --ok:#4cc38a; --bad:#ff7b7b; --warn:#e8a33d; --field:#6b7385; --stop:#c62f2f; --stop2:#a82626;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--txt);font:14px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;min-width:980px}
 main{flex:1;display:flex;flex-direction:column;padding:14px;gap:10px;min-width:0}
 aside{width:380px;overflow-y:auto;background:var(--panel);border-left:1px solid var(--line);padding:12px 14px 20px}
-.view{flex:1;min-height:0;background:#000;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.stage{flex:1;min-height:0;display:flex;gap:10px}
+.view{flex:1;min-width:0;min-height:0;background:#000;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .view img{max-width:100%;max-height:100%;display:block}
 .view .ph{color:var(--mut);text-align:center;padding:20px}
 .badge{position:absolute;top:10px;left:10px;background:#000a;border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:12px;color:var(--txt)}
-.rec{position:absolute;top:10px;right:10px;background:var(--bad);color:#fff;border-radius:6px;padding:3px 10px;font-weight:600;font-size:12px;display:none}
+.rec{position:absolute;top:10px;right:10px;background:var(--stop);color:#fff;border-radius:6px;padding:3px 10px;font-weight:600;font-size:12px;display:none}
 .armed .rec{display:block;animation:bl 1.2s infinite}
 @keyframes bl{50%{opacity:.45}}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
@@ -27,29 +28,43 @@ aside{width:380px;overflow-y:auto;background:var(--panel);border-left:1px solid 
 .stat span{color:var(--mut);font-size:12px}
 .stat.warn b{color:var(--warn)} .stat.bad b{color:var(--bad)}
 .notice{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:8px 12px;color:var(--mut);font-size:13px}
-h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:18px 0 8px;font-weight:600}
-h2:first-child{margin-top:2px}
 label{display:block;color:var(--mut);font-size:12px;margin:8px 0 3px}
-input,select{width:100%;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+input,select{width:100%;background:var(--panel2);color:var(--txt);border:1px solid var(--field);border-radius:6px;padding:6px 8px;font:inherit}
 input[type=range]{padding:0;accent-color:var(--acc)}
-input:focus,select:focus{outline:1px solid var(--acc)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 .row{display:flex;gap:8px;align-items:flex-end}
 .row>*{flex:1}
 .row>.fit{flex:0 0 auto}
-button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+button{background:var(--panel2);color:var(--txt);border:1px solid var(--field);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--acc)}
 button:disabled,input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
 button.primary{background:var(--acc);color:#1b1305;border-color:var(--acc);font-weight:600}
 button.primary:hover:not(:disabled){background:var(--acc2)}
 button.big{width:100%;padding:14px;font-size:17px;margin-top:6px}
-button.stop{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+button.stop{background:var(--stop);border-color:var(--stop);color:#fff;font-weight:700}
+button.stop:hover:not(:disabled){background:var(--stop2);border-color:#fff}
 .hint{color:var(--mut);font-size:12px;margin-top:4px}
 .err{color:var(--bad);font-size:13px;margin-top:6px;min-height:0}
 .ok{color:var(--ok)}
-.bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:8px}
+.bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:8px;display:none}
 .bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
-.last{display:flex;gap:10px;align-items:center;margin-top:8px}
-.last img{width:120px;border-radius:4px;border:1px solid var(--line);display:none}
+details.sec{border-top:1px solid var(--line)}
+details.sec:first-child{border-top:0}
+details.sec>summary{cursor:pointer;color:var(--acc);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:12px 0}
+details.sec:first-child>summary{padding-top:2px}
+details.sec[open]{padding-bottom:14px}
+details.sub{margin-top:10px}
+details.sub>summary{cursor:pointer;color:var(--txt);font-size:13px;padding:4px 0}
+/* durante la scansione resta un solo comando cliccabile: Ferma, lontano da dove stava Avvia */
+body.armed{user-select:none}
+body.armed aside{display:none}
+.scanonly{display:none}
+body.armed .scanonly{display:flex}
+.scanbar{gap:18px;align-items:center}
+.scanbar .stop{width:260px;padding:16px;font-size:18px;flex:0 0 auto}
+.scanbar .hint{margin:0;font-size:13px}
+.lastview .ph{font-size:13px}
+body.flip #prev,body.flip #lastImg,body.flip .card img,body.flip #bigImg{transform:scaleY(-1)}
 .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--panel2);color:var(--mut)}
 .pill.on{background:#16382b;color:var(--ok)}
 label.chk{display:flex;align-items:center;gap:8px;color:var(--txt);font-size:13px;margin:8px 0 0}
@@ -70,20 +85,27 @@ label.chk input{width:auto}
 .card .cap input{width:auto}
 .ingrandita{position:fixed;inset:0;z-index:60;background:#000d;display:none;align-items:center;justify-content:center;cursor:zoom-out}
 .ingrandita img{max-width:96vw;max-height:94vh}
-.sep{border:0;border-top:1px solid var(--line);margin:16px 0 0}
 .view.giuntura{border-color:var(--warn);box-shadow:inset 0 0 0 5px var(--warn);animation:gi 1.4s infinite}
 @keyframes gi{50%{box-shadow:inset 0 0 0 5px #e8a33d55}}
 .avviso{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--warn);color:#1b1305;border-radius:8px;padding:8px 18px;font-weight:700;font-size:17px;display:none;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 </head>
 <body>
 <main id="main">
-  <div class="view" id="view">
-    <img id="prev" alt="" style="display:none">
-    <div class="ph" id="ph">Anteprima non attiva.<br>Scegli la periferica e premi «Apri telecamera».</div>
-    <div class="badge" id="badge" style="display:none"></div>
-    <div class="rec">● IN ACQUISIZIONE</div>
-    <div class="avviso" id="avviso"></div>
+  <div class="stage">
+    <div class="view" id="view">
+      <img id="prev" alt="Anteprima dal vivo" style="display:none">
+      <div class="ph" id="ph">Anteprima non attiva.<br>Scegli la periferica e premi «Apri telecamera».</div>
+      <div class="badge" id="badge" style="display:none"></div>
+      <div class="rec">● IN ACQUISIZIONE</div>
+      <div class="avviso" id="avviso"></div>
+    </div>
+    <div class="view lastview scanonly">
+      <img id="lastImg" alt="Ultimo fotogramma salvato" style="display:none">
+      <div class="ph" id="lastPh">Nessun fotogramma salvato in questa scansione.</div>
+      <div class="badge" id="lastInfo" style="display:none"></div>
+    </div>
   </div>
   <div class="stats">
     <div class="stat"><b id="sSaved">0</b><span>fotogrammi salvati</span></div>
@@ -93,87 +115,104 @@ label.chk input{width:auto}
     <div class="stat" id="stFail"><b id="sFail">0</b><span>non salvati</span></div>
   </div>
   <div class="notice" id="notice">Durante l'acquisizione ogni click sinistro del mouse, in qualsiasi punto dello schermo, salva un fotogramma. Il pulsante «Ferma» non conta.</div>
+  <div class="scanbar scanonly">
+    <button class="stop" id="btnStop">Ferma</button>
+    <div>
+      <div class="hint">Barra spaziatrice: scatto manuale.</div>
+      <div class="err" id="scanErr" role="alert"></div>
+    </div>
+  </div>
+  <div class="sr" id="annuncio" role="alert"></div>
 </main>
 
 <aside id="side">
-  <h2>1 · Telecamera</h2>
-  <label>Periferica</label>
-  <div class="row"><select id="device"></select><button class="fit" id="btnRefresh" title="Cerca di nuovo">↻</button></div>
-  <div class="row">
-    <div><label>Risoluzione</label>
-      <select id="resolution"><option>3840x2160</option><option>2560x1440</option><option>1920x1080</option><option>1280x720</option></select></div>
-    <div><label>Formato dal cavo</label>
-      <select id="fourcc"><option value="MJPG">MJPG</option><option value="YUY2">YUY2 (non compresso)</option><option value="auto">Automatico</option></select></div>
-  </div>
-  <div class="row">
-    <div><label>Sistema video</label>
-      <select id="backend"><option value="dshow">DirectShow</option><option value="msmf">Media Foundation</option></select></div>
-    <div><label>Immagini/s richieste</label>
-      <select id="cam_fps"><option>30</option><option>25</option><option>24</option><option>60</option></select></div>
-  </div>
+  <details class="sec" open>
+  <summary>1 · Telecamera</summary>
+  <label for="device">Periferica</label>
+  <div class="row"><select id="device"></select><button class="fit" id="btnRefresh" title="Cerca di nuovo" aria-label="Cerca di nuovo le periferiche">↻</button></div>
+  <label for="resolution">Risoluzione</label>
+  <select id="resolution"><option>3840x2160</option><option>2560x1440</option><option>1920x1080</option><option>1280x720</option></select>
+  <details class="sub">
+    <summary>Avanzate</summary>
+    <label for="fourcc">Formato dal cavo</label>
+    <select id="fourcc"><option value="MJPG">MJPG</option><option value="YUY2">YUY2 (non compresso)</option><option value="auto">Automatico</option></select>
+    <div class="row">
+      <div><label for="backend">Sistema video</label>
+        <select id="backend"><option value="dshow">DirectShow</option><option value="msmf">Media Foundation</option></select></div>
+      <div><label for="cam_fps">Immagini/s richieste</label>
+        <select id="cam_fps"><option>30</option><option>25</option><option>24</option><option>60</option></select></div>
+    </div>
+  </details>
   <button id="btnCam" style="width:100%;margin-top:10px">Apri telecamera</button>
   <div class="hint" id="camInfo"></div>
-  <div class="err" id="camErr"></div>
+  <div class="err" id="camErr" role="alert"></div>
+  </details>
 
-  <h2>2 · Salvataggio</h2>
-  <label>Cartella di lavoro</label>
+  <details class="sec" open>
+  <summary>2 · Salvataggio</summary>
+  <label for="folder">Cartella di lavoro</label>
   <div class="row"><input id="folder"><button class="fit" id="btnFolder">Sfoglia…</button></div>
-  <label>Nome del film (sottocartella)</label>
+  <label for="project">Nome del film (sottocartella)</label>
   <input id="project">
   <div class="hint" id="folderInfo"></div>
   <div class="row">
-    <div><label>Formato</label>
+    <div><label for="format">Formato</label>
       <select id="format"><option value="jpg">JPG (alta qualità)</option><option value="png">PNG (senza perdita)</option></select></div>
-    <div id="qBox"><label>Qualità JPG: <b id="qv"></b></label><input type="range" id="jpg_quality" min="85" max="100"></div>
+    <div id="qBox"><label for="jpg_quality">Qualità JPG: <b id="qv"></b></label><input type="range" id="jpg_quality" min="85" max="100"></div>
   </div>
-  <label>Attesa dopo il click: <b id="dv"></b> ms</label>
+  <label for="delay_ms">Attesa dopo il click: <b id="dv"></b> ms</label>
   <input type="range" id="delay_ms" min="0" max="600" step="10">
   <div class="hint">Lo scatto usa il primo fotogramma arrivato dopo questa attesa: serve a evitare l'immagine ancora in movimento che la scheda tiene in coda.</div>
 
-  <h2>3 · Acquisizione</h2>
-  <button class="primary big" id="btnStart" disabled>Avvia acquisizione</button>
-  <button class="stop big" id="btnStop" style="display:none">Ferma</button>
-  <div class="row" style="margin-top:8px"><button id="btnTest" disabled>Scatto manuale (barra spaziatrice)</button></div>
-  <div class="last"><img id="lastImg" alt=""><div class="hint" id="lastInfo"></div></div>
-  <div class="err" id="capErr"></div>
+  </details>
+
+  <details class="sec" open>
+  <summary>3 · Acquisizione</summary>
+  <button class="primary big" id="btnStart" disabled aria-describedby="startWhy">Avvia acquisizione</button>
+  <div class="hint" id="startWhy">Per avviare, apri prima la telecamera (sezione 1).</div>
+  <div class="err" id="capErr" role="alert"></div>
   <div class="hint" id="logInfo"></div>
+  <details class="sub">
+  <summary>Avviso di giuntura</summary>
   <label class="chk"><input type="checkbox" id="giuntura_avviso"> Avvisa quando sta per arrivare una giuntura</label>
   <div class="row">
-    <div><label>Fotogrammi per bobina</label><input type="number" id="bobina_fotogrammi" min="100" max="20000" step="100"></div>
-    <div><label>Avviso ± fotogrammi</label><input type="number" id="giuntura_margine" min="0" max="1000" step="50"></div>
+    <div><label for="bobina_fotogrammi">Fotogrammi per bobina</label><input type="number" id="bobina_fotogrammi" min="100" max="20000" step="100"></div>
+    <div><label for="giuntura_margine">Avviso ± fotogrammi</label><input type="number" id="giuntura_margine" min="0" max="1000" step="50"></div>
   </div>
   <label class="chk"><input type="checkbox" id="giuntura_beep"> Segnale acustico all'inizio dell'avviso</label>
   <div class="hint">Una bobina da 15 m ha circa 3600 fotogrammi; le bobine più grandi sono bobine piccole giuntate. Intorno a 3600, 7200, … la cornice dell'anteprima diventa gialla: attenzione, le vecchie giunture possono staccarsi o fare uno sbalzo nella meccanica.</div>
+  </details>
+  </details>
 
-  <hr class="sep">
-  <h2>4 · Controllo fotogrammi</h2>
+  <details class="sec">
+  <summary>4 · Controllo fotogrammi</summary>
   <div class="hint">Cerca i fotogrammi acquisiti male (pellicola in movimento) guardando il foro a sinistra: se è spostato, deformato o sfocato il fotogramma è sospetto. Poi scegli tu quali scartare dal video.</div>
   <div class="row" style="margin-top:8px"><button id="btnCtl">Analizza i fotogrammi</button><button id="btnCtlRivedi" disabled>Rivedi i sospetti…</button></div>
   <div class="bar"><i id="cbar"></i></div>
-  <div class="hint" id="ctlMsg"></div>
-  <div class="err" id="ctlErr"></div>
+  <div class="hint" id="ctlMsg" role="status"></div>
+  <div class="err" id="ctlErr" role="alert"></div>
+  </details>
 
-  <hr class="sep">
-  <h2>5 · Video MP4</h2>
+  <details class="sec">
+  <summary>5 · Video MP4</summary>
   <div class="row">
-    <div><label>Fotogrammi/s del film</label>
+    <div><label for="video_fps_sel">Fotogrammi/s del film</label>
       <select id="video_fps_sel"><option value="16">Normal8 (16 fps)</option><option value="18">Super8 (18 fps)</option><option value="24">Super8 (24 fps)</option><option value="custom">Custom</option></select>
-      <input type="number" id="video_fps" min="1" max="120" step="1" style="display:none;margin-top:6px" title="Fotogrammi al secondo"></div>
-    <div><label>Bitrate (Mbit/s)</label><input type="number" id="video_mbps" min="1" max="500" step="1"></div>
+      <input type="number" id="video_fps" min="1" max="120" step="1" style="display:none;margin-top:6px" title="Fotogrammi al secondo" aria-label="Fotogrammi al secondo"></div>
+    <div><label for="video_mbps">Bitrate (Mbit/s)</label><input type="number" id="video_mbps" min="1" max="500" step="1"></div>
   </div>
-  <div class="row">
-    <div><label>Codec</label><select id="video_codec"></select></div>
-    <div><label>Risoluzione</label>
-      <select id="video_scale"><option value="orig">Originale</option><option value="3840">4K (3840)</option><option value="2560">2560</option><option value="1920">Full HD (1920)</option><option value="1280">HD (1280)</option></select></div>
-  </div>
-  <label>Nome del file (vuoto = nome del film)</label>
+  <label for="video_codec">Codec</label>
+  <select id="video_codec"></select>
+  <label for="video_scale">Risoluzione del video</label>
+  <select id="video_scale"><option value="orig">Originale</option><option value="3840">4K (3840)</option><option value="2560">2560</option><option value="1920">Full HD (1920)</option><option value="1280">HD (1280)</option></select>
+  <label for="video_name">Nome del file (vuoto = nome del film)</label>
   <input id="video_name" placeholder="film1.mp4">
-  <label>Cartella del video (vuota = quella dei fotogrammi)</label>
+  <label for="video_folder">Cartella del video (vuota = quella dei fotogrammi)</label>
   <div class="row"><input id="video_folder" placeholder="Stessa cartella dei fotogrammi"><button class="fit" id="btnVFolder">Sfoglia…</button></div>
-  <label class="chk"><input type="checkbox" id="video_flip_v"> Ribalta l'immagine in verticale</label>
+  <label class="chk"><input type="checkbox" id="video_flip_v"> Ribalta l'immagine in verticale (anteprima e video)</label>
   <label class="chk"><input type="checkbox" id="video_trim_white"> Escludi i fotogrammi bianchi in fondo</label>
   <div class="hint" id="blankInfo"></div>
-  <label>Fotogrammi scartati dal controllo</label>
+  <label for="video_scartati_modo">Fotogrammi scartati dal controllo</label>
   <select id="video_scartati_modo"><option value="salta">Saltali (il video è più corto)</option><option value="ripeti">Ripeti il fotogramma precedente</option></select>
   <div class="hint" id="discInfo"></div>
   <div class="row" style="margin-top:10px">
@@ -181,25 +220,26 @@ label.chk input{width:auto}
     <button class="fit" id="btnCancel" style="display:none">Annulla</button>
   </div>
   <div class="bar"><i id="vbar"></i></div>
-  <div class="hint" id="vmsg"></div>
-  <div class="err" id="verr"></div>
+  <div class="hint" id="vmsg" role="status"></div>
+  <div class="err" id="verr" role="alert"></div>
   <div class="row" style="margin-top:6px"><button id="btnOpen" style="display:none">Apri la cartella</button></div>
   <div class="hint" style="margin-top:10px">FFmpeg: <span id="ffState"></span> <a href="#" id="ffPick" style="color:var(--acc)">indica…</a></div>
+  </details>
   <div class="hint" id="ver"></div>
 </aside>
 
 <div class="ovl" id="ovl" style="display:none">
-  <div class="ovlbox">
+  <div class="ovlbox" role="dialog" aria-modal="true" aria-labelledby="ovlTit">
     <div class="ovltop">
       <b id="ovlTit"></b>
-      <label>Spostamento del foro oltre il <b id="spv"></b>%</label><input type="range" id="sposta" min="3" max="25">
+      <label for="sposta">Spostamento del foro oltre il <b id="spv"></b>%</label><input type="range" id="sposta" min="3" max="25">
       <button id="ovlTutti">Scarta tutti</button><button id="ovlNessuno">Tieni tutti</button>
       <button class="primary" id="ovlChiudi">Chiudi</button>
     </div>
     <div class="grid" id="ovlGrid"></div>
   </div>
 </div>
-<div class="ingrandita" id="big"><img id="bigImg" alt=""></div>
+<div class="ingrandita" id="big"><img id="bigImg" alt="Fotogramma ingrandito"></div>
 
 <script>
 const TOKEN = "__TOKEN__";
@@ -225,8 +265,15 @@ function collect() {
 function fillSettings(s) {
   for (const k of SET) if ($(k)) { if ($(k).type === "checkbox") $(k).checked = !!s[k]; else $(k).value = s[k]; }
   $("qv").textContent = s.jpg_quality; $("dv").textContent = s.delay_ms;
-  syncFormat(); syncFps();
+  syncFormat(); syncFps(); syncFlip(); mostraPercorsi();
 }
+function syncFlip() { document.body.classList.toggle("flip", $("video_flip_v").checked); }
+// dei percorsi lunghi si vede la parte finale (quella che distingue), intero nel suggerimento
+function mostraPercorsi() {
+  for (const id of ["folder", "video_folder"]) { const el = $(id); el.title = el.value; if (document.activeElement !== el) el.scrollLeft = el.scrollWidth; }
+}
+// riscrive solo se cambia: evita che l'assistente vocale rilegga lo stesso testo ogni 300 ms
+function testo(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
 function syncFps() {
   const v = $("video_fps_sel").value;
   if (v !== "custom") $("video_fps").value = v;          // le voci fisse impostano il valore
@@ -299,12 +346,12 @@ function mostraGiuntura(g) {
   $("view").classList.toggle("giuntura", on);
   $("avviso").style.display = on ? "block" : "none";
   if (on) {
-    $("avviso").textContent = g.restano > 0
+    testo("avviso", g.restano > 0
       ? `⚠ Giuntura in arrivo: tra circa ${g.restano} fotogrammi (n. ${g.obiettivo})`
       : g.restano === 0 ? `⚠ Giuntura attesa proprio ora (n. ${g.obiettivo})`
-      : `⚠ Giuntura probabilmente appena passata (n. ${g.obiettivo})`;
-    if (!giunturaAttiva && $("giuntura_beep").checked) beep();
-  }
+      : `⚠ Giuntura probabilmente appena passata (n. ${g.obiettivo})`);
+    if (!giunturaAttiva) { testo("annuncio", $("avviso").textContent); if ($("giuntura_beep").checked) beep(); }
+  } else testo("annuncio", "");
   giunturaAttiva = on;
 }
 
@@ -312,6 +359,7 @@ async function poll() {
   let s; try { s = await api("state"); } catch (e) { return; }
   st = s;
   const armed = s.armed, open = s.cam_open;
+  if (armed && !document.body.classList.contains("armed") && document.activeElement) document.activeElement.blur();
   document.body.classList.toggle("armed", armed);
   $("main").classList.toggle("armed", armed);
   $("sSaved").textContent = s.saved;
@@ -321,15 +369,14 @@ async function poll() {
   $("stLate").classList.toggle("warn", s.late > 0);
   $("stFail").classList.toggle("bad", s.failed > 0);
   $("btnCam").textContent = open ? "Chiudi telecamera" : "Apri telecamera";
-  $("btnStart").style.display = armed ? "none" : "";
-  $("btnStop").style.display = armed ? "" : "none";
   $("btnStart").disabled = !open;
-  $("btnTest").disabled = !armed;
+  $("startWhy").style.display = open ? "none" : "";
+  testo("scanErr", armed ? (s.cam_error || "") : "");
   $("btnCam").disabled = armed;
   for (const id of ["folder","btnFolder","project","format","jpg_quality","delay_ms","giuntura_avviso","giuntura_beep","bobina_fotogrammi","giuntura_margine"]) $(id).disabled = armed;
   for (const id of ["device","resolution","fourcc","backend","cam_fps","btnRefresh"]) $(id).disabled = armed || open;
   $("camInfo").textContent = open ? `${s.cam_name}: ${s.cam_w}×${s.cam_h}, ${s.cam_fps} immagini/s in arrivo` : "";
-  $("camErr").textContent = s.cam_error || "";
+  testo("camErr", s.cam_error || "");
   const prev = $("prev");
   if (open) {
     if (prev.style.display === "none" || !prev.src.includes("/preview")) prev.src = "/preview?t=" + TOKEN + "&r=" + Date.now();
@@ -338,25 +385,28 @@ async function poll() {
   } else {
     prev.style.display = "none"; prev.removeAttribute("src"); $("ph").style.display = ""; $("badge").style.display = "none";
   }
-  if (s.saved > 0 && armed || (s.saved > 0 && $("lastImg").dataset.n !== String(s.saved))) {
-    if ($("lastImg").dataset.n !== String(s.saved)) {
-      $("lastImg").dataset.n = s.saved; $("lastImg").src = "/last.jpg?t=" + TOKEN + "&n=" + s.saved; $("lastImg").style.display = "block";
-    }
-    $("lastInfo").textContent = `Ultimo salvato: n. ${s.next_index - 1}. Tempo click → immagine: ${s.lag_ms} ms.`;
-  }
+  const li = s.last_idx;
+  if (li) {
+    if ($("lastImg").dataset.n !== String(li)) { $("lastImg").dataset.n = li; $("lastImg").src = "/last.jpg?t=" + TOKEN + "&n=" + li + "&r=" + Date.now(); }
+    $("lastInfo").textContent = `Ultimo salvato: n. ${li} · click → immagine ${s.lag_ms} ms`;
+  } else delete $("lastImg").dataset.n;
+  for (const id of ["lastImg", "lastInfo"]) $(id).style.display = li ? "" : "none";
+  $("lastPh").style.display = li ? "none" : "";
   mostraGiuntura(s.giuntura);
   const c = s.controllo;
   $("cbar").style.width = (c.progress * 100) + "%";
+  $("cbar").parentElement.style.display = c.running ? "block" : "none";
   $("btnCtl").disabled = c.running || armed;
-  $("ctlErr").textContent = c.error || "";
+  testo("ctlErr", c.error || ctlErrLocale);
   if (c.running) $("ctlMsg").textContent = "Analisi in corso…";
   if (ctlWasRunning && !c.running) aggiornaCtl();
   ctlWasRunning = c.running;
   if (s.last_log) $("logInfo").textContent = "Log salvato: " + s.last_log;
   const v = s.video;
   $("vbar").style.width = (v.progress * 100) + "%";
-  $("vmsg").textContent = v.msg || "";
-  $("verr").textContent = v.error || "";
+  $("vbar").parentElement.style.display = v.running ? "block" : "none";
+  testo("vmsg", v.msg || "");
+  if (v.error) testo("verr", v.error);
   $("btnVideo").disabled = !info.ffmpeg || v.running || armed;
   $("btnCancel").style.display = v.running ? "" : "none";
   $("btnOpen").style.display = v.done ? "" : "none";
@@ -376,18 +426,17 @@ $("btnCam").onclick = async () => {
   poll();
 };
 $("btnFolder").onclick = async () => {
-  try { const p = await api("pick_folder", {start: $("folder").value}); if (p) { $("folder").value = p; saveNow(); refreshFolder(); } } catch (e) { $("capErr").textContent = e.message; }
+  try { const p = await api("pick_folder", {start: $("folder").value}); if (p) { $("folder").value = p; mostraPercorsi(); saveNow(); refreshFolder(); } } catch (e) { $("capErr").textContent = e.message; }
 };
 $("btnVFolder").onclick = async () => {
-  try { const p = await api("pick_folder", {start: $("video_folder").value || $("folder").value}); if (p) { $("video_folder").value = p; saveNow(); } } catch (e) { $("verr").textContent = e.message; }
+  try { const p = await api("pick_folder", {start: $("video_folder").value || $("folder").value}); if (p) { $("video_folder").value = p; mostraPercorsi(); saveNow(); } } catch (e) { $("verr").textContent = e.message; }
 };
 $("btnStart").onclick = async () => {
   $("capErr").textContent = "";
   try { await api("start", collect()); } catch (e) { $("capErr").textContent = e.message; }
   poll();
 };
-$("btnStop").onclick = async () => { await api("stop"); refreshFolder(); poll(); };
-$("btnTest").onclick = () => api("manual");
+$("btnStop").onclick = async () => { await api("stop"); api("ignore", {v: false}); await poll(); refreshFolder(); };
 document.addEventListener("keydown", e => { if (e.code === "Space" && st && st.armed && !/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); api("manual"); } });
 $("btnVideo").onclick = async () => { $("verr").textContent = ""; try { await api("build_video", collect()); } catch (e) { $("verr").textContent = e.message; } poll(); };
 $("btnCancel").onclick = () => api("cancel_video");
@@ -404,12 +453,12 @@ function saveNow() { api("settings", collect()).catch(() => {}); }
 for (const k of SET.concat(["device"])) {
   const el = $(k); if (!el) continue;
   el.addEventListener("input", () => {
-    $("qv").textContent = $("jpg_quality").value; $("dv").textContent = $("delay_ms").value; syncFormat();
+    $("qv").textContent = $("jpg_quality").value; $("dv").textContent = $("delay_ms").value; syncFormat(); syncFlip();
     clearTimeout(saveT); saveT = setTimeout(saveNow, 300);
     if (k === "folder" || k === "project" || k === "video_trim_white") { if (k === "video_trim_white") { clearTimeout(saveT); saveNow(); setTimeout(refreshFolder, 200); } else refreshFolder(); }
   });
 }
-let ctl = null, ctlWasRunning = false;
+let ctl = null, ctlWasRunning = false, ctlErrLocale = "";
 async function aggiornaCtl() {
   try { ctl = await api("controllo_stato"); } catch (e) { return; }
   if (ctl.running) return;
@@ -433,8 +482,14 @@ async function aggiornaCtl() {
   }
 }
 $("btnCtl").onclick = async () => {
-  $("ctlErr").textContent = "";
-  try { await api("controllo_avvia", collect()); } catch (e) { $("ctlErr").textContent = e.message; }
+  ctlErrLocale = ""; testo("ctlErr", "");
+  try {
+    await api("settings", collect());
+    const prima = await api("controllo_stato");
+    const tenuti = prima.pronto ? prima.sospetti.filter(x => !x.scartato).length : 0;
+    if (tenuti && !confirm(`Hai scelto di tenere ${tenuti === 1 ? "1 fotogramma sospetto" : tenuti + " fotogrammi sospetti"}. Rianalizzando, tutti i sospetti tornano «da scartare». Rianalizzare?`)) return;
+    await api("controllo_avvia", collect());
+  } catch (e) { ctlErrLocale = e.message; }
   poll();
 };
 function testoMotivo(x) {
@@ -449,8 +504,8 @@ function disegna() {
   $("spv").textContent = Math.round(ctl.sposta); $("sposta").value = Math.round(ctl.sposta);
   for (const x of lista) {
     const d = document.createElement("div"); d.className = "card" + (x.scartato ? " scarta" : "");
-    d.innerHTML = `<div class="imgs"><img class="i1" loading="lazy" src="/thumb?t=${TOKEN}&n=${x.n}&k=intero"><img class="i2" loading="lazy" src="/thumb?t=${TOKEN}&n=${x.n}&k=foro"></div>
-      <div class="cap"><span>n. ${x.n} · ${testoMotivo(x)}</span><label><input type="checkbox" ${x.scartato ? "checked" : ""}> Scarta</label></div>`;
+    d.innerHTML = `<div class="imgs"><img class="i1" alt="Fotogramma ${x.n}" loading="lazy" src="/thumb?t=${TOKEN}&n=${x.n}&k=intero"><img class="i2" alt="Foro del fotogramma ${x.n}" loading="lazy" src="/thumb?t=${TOKEN}&n=${x.n}&k=foro"></div>
+      <div class="cap"><span>n. ${x.n} · ${testoMotivo(x)}</span><label><input type="checkbox" aria-label="Scarta il fotogramma ${x.n}" ${x.scartato ? "checked" : ""}> Scarta</label></div>`;
     d.querySelector("input").onchange = async e => {
       x.scartato = e.target.checked; d.classList.toggle("scarta", x.scartato);
       ctl.scartati += x.scartato ? 1 : -1;
@@ -461,8 +516,13 @@ function disegna() {
     g.appendChild(d);
   }
 }
-$("btnCtlRivedi").onclick = async () => { await aggiornaCtl(); if (ctl && ctl.pronto) { disegna(); $("ovl").style.display = "flex"; } };
-$("ovlChiudi").onclick = () => { $("ovl").style.display = "none"; aggiornaCtl(); };
+function sfondoInerte(v) { $("main").inert = v; $("side").inert = v; }
+$("btnCtlRivedi").onclick = async () => { await aggiornaCtl(); if (ctl && ctl.pronto) { disegna(); $("ovl").style.display = "flex"; sfondoInerte(true); $("ovlChiudi").focus(); } };
+$("ovlChiudi").onclick = () => { $("ovl").style.display = "none"; sfondoInerte(false); $("btnCtlRivedi").focus(); aggiornaCtl(); };
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || $("ovl").style.display === "none") return;
+  if ($("big").style.display === "flex") $("big").style.display = "none"; else $("ovlChiudi").click();
+});
 $("big").onclick = () => { $("big").style.display = "none"; };
 async function tutti(v) {
   const nums = ctl.sospetti.map(x => x.n);
@@ -479,6 +539,8 @@ $("sposta").addEventListener("input", () => {
 });
 $("video_scartati_modo").addEventListener("change", aggiornaCtl);
 $("video_fps_sel").addEventListener("change", syncFps);
+for (const id of ["folder", "video_folder"]) $(id).addEventListener("blur", mostraPercorsi);
+for (const d of document.querySelectorAll("details")) d.addEventListener("toggle", mostraPercorsi);
 init();
 aggiornaCtl();
 </script>
